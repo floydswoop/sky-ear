@@ -154,7 +154,7 @@ The Field tab is built around the scan button, the radar and the aircraft list. 
 
 ## Home-screen widget
 
-Long-press the home screen, choose Widgets, and add **SkyEar**. Its **Start scan** button opens the app (or brings it forward) and starts a scan, and the name opens the app normally. The button sends the app an intent extra; the page runs `widgetStart()` once it has loaded, so it also works from a cold start. It does nothing while the first-run guide is open. Android still asks for microphone and location permission as usual the first time.
+Long-press the home screen, choose Widgets, and add **SkyEar**. It has three buttons: **Scan** starts a scan, **Record** starts a recording, and **Both** starts a scan that records a clip. Each opens the app (or brings it forward) first; the name opens the app without starting anything. Android does not let a widget use the microphone or scan in the background, so the app has to come to the front. The Field tab has the same three buttons at the top.
 
 ## Sightings
 

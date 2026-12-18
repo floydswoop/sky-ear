@@ -5,33 +5,63 @@
     android:background="@drawable/widget_bg"
     android:gravity="center_vertical"
     android:orientation="horizontal"
-    android:padding="10dp">
+    android:padding="8dp">
 
     <TextView
         android:id="@+id/widget_open"
-        android:layout_width="0dp"
+        android:layout_width="wrap_content"
         android:layout_height="match_parent"
-        android:layout_weight="1"
         android:contentDescription="@string/widget_open_desc"
         android:gravity="center_vertical"
-        android:paddingStart="6dp"
+        android:paddingStart="4dp"
+        android:paddingEnd="4dp"
         android:text="@string/widget_title"
         android:textColor="#FFB454"
-        android:textSize="18sp"
+        android:textSize="15sp"
         android:textStyle="bold" />
 
     <TextView
         android:id="@+id/widget_scan"
-        android:layout_width="wrap_content"
+        android:layout_width="0dp"
         android:layout_height="match_parent"
+        android:layout_marginStart="6dp"
+        android:layout_weight="1"
         android:background="@drawable/widget_btn"
         android:contentDescription="@string/widget_scan_desc"
         android:gravity="center"
-        android:minWidth="110dp"
-        android:paddingStart="16dp"
-        android:paddingEnd="16dp"
+        android:maxLines="1"
         android:text="@string/widget_scan"
         android:textColor="#1A0E00"
-        android:textSize="16sp"
+        android:textSize="14sp"
+        android:textStyle="bold" />
+
+    <TextView
+        android:id="@+id/widget_record"
+        android:layout_width="0dp"
+        android:layout_height="match_parent"
+        android:layout_marginStart="6dp"
+        android:layout_weight="1"
+        android:background="@drawable/widget_btn2"
+        android:contentDescription="@string/widget_record_desc"
+        android:gravity="center"
+        android:maxLines="1"
+        android:text="@string/widget_record"
+        android:textColor="#FFB454"
+        android:textSize="14sp"
+        android:textStyle="bold" />
+
+    <TextView
+        android:id="@+id/widget_both"
+        android:layout_width="0dp"
+        android:layout_height="match_parent"
+        android:layout_marginStart="6dp"
+        android:layout_weight="1"
+        android:background="@drawable/widget_btn2"
+        android:contentDescription="@string/widget_both_desc"
+        android:gravity="center"
+        android:maxLines="1"
+        android:text="@string/widget_both"
+        android:textColor="#FFB454"
+        android:textSize="14sp"
         android:textStyle="bold" />
 </LinearLayout>

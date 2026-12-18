@@ -1,8 +1,12 @@
 <resources>
     <string name="app_name">SkyEar</string>
     <string name="widget_title">SkyEar</string>
-    <string name="widget_scan">Start scan</string>
+    <string name="widget_scan">Scan</string>
     <string name="widget_scan_desc">Start a SkyEar scan</string>
+    <string name="widget_record">Record</string>
+    <string name="widget_record_desc">Start a SkyEar recording</string>
+    <string name="widget_both">Both</string>
+    <string name="widget_both_desc">Start a SkyEar scan and a recording together</string>
     <string name="widget_open_desc">Open SkyEar</string>
-    <string name="widget_description">Start a SkyEar scan from your home screen</string>
+    <string name="widget_description">Start a SkyEar scan, a recording, or both from your home screen</string>
 </resources>

@@ -24,7 +24,8 @@ button:disabled{opacity:.45}
 .tabs #tOv{color:var(--fl);border-color:var(--fl);font-weight:700}
 .tabs #tOv.sel{background:var(--fl);color:var(--flfg);border-color:var(--fl)}
 #cbGo{background:var(--fl);color:var(--flfg);border-color:var(--fl);min-height:56px;font-size:18px}
-#rGo{min-height:56px;font-size:16px}
+#goRow button{min-height:56px;font-size:15px;line-height:1.2;padding:6px 4px;min-width:0}
+#cbBoth{background:var(--card);color:var(--fg);border:2px solid var(--fl)}
 #cbGo:focus-visible,.tabs #tOv:focus-visible{outline-color:var(--fl)}
 .stack{display:grid;gap:8px}.stack button{width:100%}.res p{margin:6px 0}
 select{font:inherit;font-weight:600;width:100%;min-height:44px;border:1px solid var(--bd);background:var(--card);color:var(--fg);border-radius:8px;padding:8px 10px;margin-bottom:4px}
@@ -105,11 +106,11 @@ input[type=range]{grid-column:1/3;width:100%;accent-color:var(--ac);height:28px}
 <div class="stack"><button id="lUse" hidden>Copy best match to Synth</button></div>
 </section>
 <section id="ovh" role="tabpanel" aria-labelledby="tOv">
-<div class="row"><button id="cbGo" class="main">Start scan</button><button id="rGo" class="main">Start recording</button></div>
+<div class="row" id="goRow"><button id="cbGo" class="main">Start scan</button><button id="rGo" class="main">Start recording</button><button id="cbBoth" class="main">Scan and record</button></div>
 <div id="rBar" aria-hidden="true" hidden style="height:8px;background:var(--bd);border-radius:4px;overflow:hidden;margin-bottom:8px"><div id="rLv" style="height:100%;width:0;background:var(--ac)"></div></div>
 <div id="ptLive" class="res"></div>
 <div id="rSt" class="res"></div>
-<p class="cap" id="cbHint">Scan listens, checks aircraft and scans for drone signals. Recording saves up to 2 minutes of sound, tagged with nearby aircraft, weather and where you point the phone. Your approximate location goes to the aircraft and weather services. Android app only.</p>
+<p class="cap" id="cbHint">Scan listens, checks aircraft and scans for drone signals. Recording saves up to 2 minutes of sound, tagged with nearby aircraft, weather and where you point the phone. Scan and record does both at once. Your approximate location goes to the aircraft and weather services. Android app only.</p>
 <div id="cbOut" class="res"></div>
 <label><span>Search radius</span><b id="oR"></b><input type="range" id="oRad" min="5" max="50" step="5" value="15" aria-valuetext="15 nautical miles"></label>
 <canvas id="rdr" width="640" height="640" role="img" aria-label="Radar of nearby aircraft and the direction the phone points"></canvas>
@@ -651,7 +652,13 @@ $('#oGo').onclick=()=>{
   Android.requestOverhead(+$('#oRad').value);
 };
 // Called by the Android app when the home-screen widget's Start scan button opened it.
-function widgetStart(){tab('ovh');if($('#gd').hidden&&!cbOn)cbStart()}
+// what: 'scan' (default), 'record' or 'both', matching the widget's three buttons.
+function widgetStart(what){
+  tab('ovh');
+  if(!$('#gd').hidden||!$('#vs').hidden)return;
+  if(what==='record'){if(!rOn&&!cbOn)$('#rGo').onclick()}
+  else if(!cbOn&&!rOn)cbStart(what==='both');
+}
 function onOverheadError(m){say(m);$('#oOut').textContent=m;ovErr=m;cbOvDone();cbRender()}
 function onOverhead(js){
   const r=JSON.parse(js),o=$('#oOut');
@@ -677,7 +684,7 @@ function ovRender(){
 
 // ---- Recording and Library (Android app only) ----
 let rT=null,rOn=false,cur=null,delT=null;
-let cbRec=false,cbRecRes=null,cbClip=null;   // a clip the scan itself started; the clip saved during this scan
+let cbRec=false,cbRecRes=null,cbClip=null,cbBothOn=false;   // a clip the scan itself started; the clip saved during this scan
 const CLIP='https://skyear.local/clips/';
 $('#rGo').onclick=()=>{
   if(!window.Android){$('#rSt').textContent='Recording works in the Android app only.';return}
@@ -1050,6 +1057,10 @@ function cbRender(){
 }
 function setCbUi(on,label){
   $('#cbGo').textContent=label||(on?'Stop scan':'Start scan');
+  if(!on)cbBothOn=false;
+  // While a scan runs, the combined button either stops it (if it started it) or waits.
+  $('#cbBoth').textContent=on&&cbBothOn?'Stop scan and recording':'Scan and record';
+  $('#cbBoth').disabled=on&&!cbBothOn;
   $('#tOv').textContent=on?'Field \u2022':'Field';$('#tOv').setAttribute('aria-label',on?'Field, scan running':'Field');
 }
 async function cbMicStart(){
@@ -1103,7 +1114,7 @@ function cbTick(){
   if(!ridOn&&!ridUserStop&&!ridErr)Android.startRid();   // e.g. Android paused scanning while the app was in the background
   cbRender();
 }
-async function cbStart(){
+async function cbStart(withRec){
   if(cbOn)return;
   if(!window.Android||!Android.requestOverhead||!Android.startRid){$('#cbOut').textContent='The combined scan works in the Android app only.';return}
   if(rOn){$('#cbOut').textContent='Stop the recording first, then start the scan.';return}
@@ -1111,8 +1122,8 @@ async function cbStart(){
   cbOn=true;cbSnd=null;cbMicErr=null;ovLast=null;ovErr=null;ridUserStop=false;ridErr=null;
   setCbUi(true,'Starting...');cbRender();
   // One permission prompt at a time: microphone, then location (aircraft), then Bluetooth and nearby devices (drones).
-  cbClip=null;
-  if(SCAN_REC&&Android.startRecording){
+  cbClip=null;cbBothOn=!!withRec;
+  if((withRec||SCAN_REC)&&Android.startRecording){
     // The clip uses the microphone first; live sound analysis takes over when it ends (cbTick).
     cbRec=true;const w=new Promise(res=>{cbRecRes=res;setTimeout(res,30000)});
     Android.startRecording(+$('#oRad').value);await w;
@@ -1138,6 +1149,7 @@ function cbStop(){
   else if(cbClip){const id=cbClip;cbClip=null;vsOpen(id)}
 }
 $('#cbGo').onclick=()=>cbOn?cbStop():cbStart();
+$('#cbBoth').onclick=()=>cbOn?cbStop():cbStart(true);
 
 // ---- Remembered settings (saved on the phone, kept between launches) ----
 function prefGet(k){

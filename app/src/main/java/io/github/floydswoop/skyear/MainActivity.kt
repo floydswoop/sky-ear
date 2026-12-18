@@ -86,7 +86,7 @@ class MainActivity : ComponentActivity() {
 
     // Set by the home-screen widget: start a scan as soon as the page is ready.
     private var pageReady = false
-    private var pendingWidgetStart = false
+    private var pendingWidgetStart: String? = null   // "scan", "record" or "both"
 
     // Phone orientation (compass and tilt) while recording
     private var sensorListener: SensorEventListener? = null
@@ -281,14 +281,14 @@ class MainActivity : ComponentActivity() {
         web.settings.domStorageEnabled = true
         web.settings.mediaPlaybackRequiresUserGesture = false
 
-        pendingWidgetStart = intent?.getBooleanExtra(EXTRA_START_SCAN, false) == true
+        pendingWidgetStart = widgetAction(intent)
 
         web.webViewClient = object : WebViewClient() {
             override fun onPageFinished(view: WebView?, url: String?) {
                 pageReady = true
-                if (pendingWidgetStart) {
-                    pendingWidgetStart = false
-                    runWidgetStart()
+                pendingWidgetStart?.let {
+                    pendingWidgetStart = null
+                    runWidgetStart(it)
                 }
             }
 
@@ -363,21 +363,29 @@ class MainActivity : ComponentActivity() {
         setContentView(box)
     }
 
-    // The home-screen widget opens the app with EXTRA_START_SCAN. A running app gets it here.
+    // The home-screen widget opens the app with EXTRA_WIDGET_ACTION. A running app gets it here.
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         setIntent(intent)
-        if (intent.getBooleanExtra(EXTRA_START_SCAN, false)) {
-            if (pageReady) runWidgetStart() else pendingWidgetStart = true
+        widgetAction(intent)?.let {
+            if (pageReady) runWidgetStart(it) else pendingWidgetStart = it
         }
     }
 
-    private fun runWidgetStart() {
-        web.evaluateJavascript("if (window.widgetStart) widgetStart()", null)
+    // Only the three known words are passed on to the page.
+    private fun widgetAction(intent: Intent?): String? {
+        val a = intent?.getStringExtra(EXTRA_WIDGET_ACTION)
+        if (a == "scan" || a == "record" || a == "both") return a
+        return if (intent?.getBooleanExtra(EXTRA_START_SCAN, false) == true) "scan" else null
+    }
+
+    private fun runWidgetStart(what: String) {
+        web.evaluateJavascript("if (window.widgetStart) widgetStart('$what')", null)
     }
 
     companion object {
-        const val EXTRA_START_SCAN = "com.skyear.START_SCAN"
+        const val EXTRA_START_SCAN = "com.skyear.START_SCAN"       // older widgets
+        const val EXTRA_WIDGET_ACTION = "com.skyear.WIDGET_ACTION"
     }
 
     // ---------- helpers ----------
